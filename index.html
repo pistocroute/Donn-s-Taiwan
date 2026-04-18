@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sources — Taïwan & Relations Internationales</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f6f3;
+    --surface: #ffffff;
+    --border: #e4e2db;
+    --border-strong: #c8c5bc;
+    --text: #1a1917;
+    --muted: #6b6860;
+    --hint: #9c9a94;
+    --accent: #1a1917;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  header { padding: 3rem 2.5rem 2rem; border-bottom: 0.5px solid var(--border); background: var(--surface); }
+  header h1 { font-size: 22px; font-weight: 500; letter-spacing: -0.02em; margin-bottom: 4px; }
+  header p { font-size: 14px; color: var(--muted); }
+
+  #controls { padding: 1.5rem 2.5rem; background: var(--surface); border-bottom: 0.5px solid var(--border); display: flex; flex-direction: column; gap: 12px; position: sticky; top: 0; z-index: 10; }
+  #search { width: 100%; padding: 9px 14px; font-size: 14px; font-family: 'DM Sans', sans-serif; border: 0.5px solid var(--border-strong); border-radius: var(--radius); background: var(--bg); color: var(--text); outline: none; transition: border-color 0.15s; }
+  #search:focus { border-color: var(--accent); background: #fff; }
+  #search::placeholder { color: var(--hint); }
+
+  .filter-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .filter-label { font-size: 11px; color: var(--hint); font-family: 'DM Mono', monospace; letter-spacing: 0.05em; margin-right: 4px; white-space: nowrap; }
+  .fbtn { font-size: 12px; padding: 4px 12px; border-radius: 99px; border: 0.5px solid var(--border-strong); background: transparent; color: var(--muted); cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.12s; white-space: nowrap; }
+  .fbtn:hover { border-color: var(--accent); color: var(--text); }
+  .fbtn.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  #main { max-width: 900px; margin: 0 auto; padding: 1.5rem 2rem 4rem; }
+  #count { font-size: 12px; color: var(--hint); font-family: 'DM Mono', monospace; margin-bottom: 1rem; }
+
+  #grid { display: flex; flex-direction: column; gap: 6px; }
+
+  .card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 14px 18px; display: flex; align-items: flex-start; gap: 14px; transition: border-color 0.12s; text-decoration: none; color: inherit; }
+  .card:hover { border-color: var(--border-strong); }
+
+  .badge { font-size: 10px; padding: 3px 8px; border-radius: 99px; white-space: nowrap; flex-shrink: 0; margin-top: 2px; font-family: 'DM Mono', monospace; letter-spacing: 0.03em; }
+  .b-think { background: #ede9fe; color: #4c1d95; }
+  .b-gov   { background: #dbeafe; color: #1e3a8a; }
+  .b-ong   { background: #d1fae5; color: #064e3b; }
+  .b-multi { background: #f3f4f6; color: #374151; }
+  .b-data  { background: #fef3c7; color: #78350f; }
+
+  .card-body { flex: 1; min-width: 0; }
+  .card-top { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 5px; }
+  .card-name { font-size: 14px; font-weight: 500; color: var(--text); }
+  .card-name a { color: var(--text); text-decoration: none; }
+  .card-name a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .card-org { font-size: 12px; color: var(--hint); }
+  .card-desc { font-size: 13px; color: var(--muted); line-height: 1.55; margin-bottom: 8px; }
+  .card-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+  .tag { font-size: 11px; padding: 2px 8px; border-radius: 99px; border: 0.5px solid var(--border); color: var(--hint); background: var(--bg); font-family: 'DM Mono', monospace; }
+
+  #empty { font-size: 14px; color: var(--muted); padding: 2rem 0; text-align: center; }
+
+  @media (max-width: 600px) {
+    header, #controls { padding: 1.5rem 1rem; }
+    #main { padding: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Sources — Taïwan & Relations Internationales</h1>
+  <p>Base de données de sources académiques, institutionnelles et statistiques</p>
+</header>
+
+<div id="controls">
+  <input id="search" type="text" placeholder="Rechercher une source, un thème, une organisation...">
+  <div class="filter-row">
+    <span class="filter-label">TYPE</span>
+    <button class="fbtn" data-type="think">Think tank</button>
+    <button class="fbtn" data-type="gov">Gouvernement</button>
+    <button class="fbtn" data-type="ong">ONG</button>
+    <button class="fbtn" data-type="multi">Multilatéral</button>
+    <button class="fbtn" data-type="data">Base de données</button>
+  </div>
+  <div class="filter-row">
+    <span class="filter-label">THÈME</span>
+    <button class="fbtn" data-tag="armes">armes</button>
+    <button class="fbtn" data-tag="commerce">commerce</button>
+    <button class="fbtn" data-tag="sécurité">sécurité</button>
+    <button class="fbtn" data-tag="opinion publique">opinion publique</button>
+    <button class="fbtn" data-tag="front uni">front uni</button>
+    <button class="fbtn" data-tag="diplomatie">diplomatie</button>
+    <button class="fbtn" data-tag="ADIZ">ADIZ</button>
+    <button class="fbtn" data-tag="migrations">migrations</button>
+    <button class="fbtn" data-tag="zone grise">zone grise</button>
+    <button class="fbtn" data-tag="track 2">track 2</button>
+    <button class="fbtn" data-tag="économie">économie</button>
+    <button class="fbtn" data-tag="quantitatif">quantitatif</button>
+    <button class="fbtn" data-tag="démocratie">démocratie</button>
+    <button class="fbtn" data-tag="tech">tech</button>
+    <button class="fbtn" data-tag="nucléaire">nucléaire</button>
+    <button class="fbtn" data-tag="cross-strait">cross-strait</button>
+  </div>
+</div>
+
+<div id="main">
+  <div id="count"></div>
+  <div id="grid"></div>
+</div>
+
+<script>
+const sources = [
+  {name:"SIPRI Arms Transfers Database",org:"SIPRI",type:"data",url:"https://www.sipri.org/databases/armstransfers",desc:"Base de données mondiale de référence sur les transferts d'armements. Ventes d'armes à Taïwan par pays fournisseur, système d'arme, année.",tags:["armes","commerce","quantitatif","séries temporelles"]},
+  {name:"SIPRI Military Expenditure Database",org:"SIPRI",type:"data",url:"https://www.sipri.org/databases/milex",desc:"Dépenses militaires comparées Taiwan / Chine / Indo-Pacifique depuis 1949.",tags:["défense","budget","quantitatif","séries temporelles"]},
+  {name:"SIPRI Yearbook & publications",org:"SIPRI",type:"think",url:"https://www.sipri.org/publications",desc:"Rapports annuels et policy briefs sur la sécurité régionale, la dissuasion, la prolifération.",tags:["armes","sécurité","Indo-Pacifique"]},
+  {name:"CSIS China Power Project",org:"CSIS",type:"think",url:"https://chinapower.csis.org",desc:"Données visuelles et interactives sur la puissance chinoise : zone grise, ADIZ, marine, économie, influence.",tags:["zone grise","ADIZ","Chine","front uni","puissance"]},
+  {name:"CSIS — Taiwan",org:"CSIS",type:"think",url:"https://www.csis.org/programs/china-power/taiwan",desc:"Publications spécialisées Taïwan : scénarios de conflit, relations cross-strait, sécurité.",tags:["sécurité","cross-strait","conflit"]},
+  {name:"RAND Corporation — Taiwan",org:"RAND",type:"think",url:"https://www.rand.org/topics/taiwan.html",desc:"Rapports quantitatifs sur les scénarios militaires, la dissuasion, les capacités comparées PLA/ROCAF.",tags:["défense","simulation","quantitatif","armes"]},
+  {name:"Stimson Center — Indo-Pacific",org:"Stimson Center",type:"think",url:"https://www.stimson.org/topic/indo-pacific/",desc:"Analyses sur la diplomatie régionale, track 2, sécurité maritime, Taïwan dans le multilatéral.",tags:["diplomatie","track 2","Indo-Pacifique"]},
+  {name:"German Marshall Fund — Indo-Pacific",org:"GMF",type:"think",url:"https://www.gmfus.org/programs/indo-pacific-program",desc:"Alliance Survey, perceptions occidentales de Taïwan, opinions publiques transatlantiques.",tags:["opinion publique","diplomatie","enquête"]},
+  {name:"Brookings Institution — China & Taiwan",org:"Brookings",type:"think",url:"https://www.brookings.edu/topic/china/",desc:"Policy papers sur les relations sino-américaines, commerce et technologie.",tags:["commerce","diplomatie","tech"]},
+  {name:"Council on Foreign Relations — Taiwan",org:"CFR",type:"think",url:"https://www.cfr.org/taiwan",desc:"Backgrounders, timelines, données sur les relations Taiwan-USA-Chine.",tags:["diplomatie","cross-strait","Etats-Unis"]},
+  {name:"IISS — Military Balance",org:"IISS",type:"data",url:"https://www.iiss.org/publications/the-military-balance",desc:"Référence annuelle sur les capacités militaires de Taïwan et de la Chine.",tags:["défense","quantitatif","armes","séries temporelles"]},
+  {name:"IISS Asia-Pacific Regional Security Assessment",org:"IISS",type:"think",url:"https://www.iiss.org/publications/",desc:"Analyses régionales annuelles incluant la sécurité du détroit de Taïwan.",tags:["sécurité","Indo-Pacifique","ADIZ"]},
+  {name:"Freedom House — Taiwan",org:"Freedom House",type:"ong",url:"https://freedomhouse.org/country/taiwan",desc:"Indice annuel de liberté politique et civile. Utile pour mesurer les pressions du front uni.",tags:["démocratie","opinion","front uni","enquête"]},
+  {name:"Freedom House — Transnational Repression",org:"Freedom House",type:"ong",url:"https://freedomhouse.org/report/transnational-repression",desc:"Données sur les opérations chinoises de répression transnationale.",tags:["front uni","Chine","influence"]},
+  {name:"Reporters sans frontières — Taïwan",org:"RSF",type:"ong",url:"https://rsf.org/fr/pays/taïwan",desc:"Classement et données sur la liberté de la presse, ingérences informationnelles chinoises.",tags:["front uni","médias","influence"]},
+  {name:"V-Dem Institute",org:"University of Gothenburg",type:"data",url:"https://www.v-dem.net",desc:"Indicateurs quantitatifs sur la démocratie, désinformation, autonomie électorale, société civile — incluant Taïwan.",tags:["démocratie","quantitatif","front uni","séries temporelles"]},
+  {name:"NTI Nuclear Security Index",org:"Nuclear Threat Initiative",type:"ong",url:"https://www.nti.org/analysis/articles/nti-nuclear-security-index/",desc:"Données sur la sécurité nucléaire régionale, dissuasion élargie, parapluie américain.",tags:["défense","nucléaire","dissuasion"]},
+  {name:"Taiwan Ministry of National Defense",org:"Gouvernement de Taïwan",type:"gov",url:"https://www.mnd.gov.tw/english/",desc:"Données officielles sur les intrusions ADIZ, incidents militaires, communiqués de défense.",tags:["ADIZ","défense","zone grise","données officielles"]},
+  {name:"Taiwan Strait Crisis Monitor — CSIS",org:"CSIS / AEI",type:"data",url:"https://chinapower.csis.org/taiwan-strait-incidents/",desc:"Base de données des incidents dans le détroit : intrusions aériennes, navales, exercices, par date et type.",tags:["ADIZ","zone grise","quantitatif","séries temporelles"]},
+  {name:"Bureau of Foreign Trade — Taiwan",org:"Gouvernement de Taïwan",type:"gov",url:"https://www.trade.gov.tw/english/",desc:"Données officielles sur le commerce extérieur : partenaires, produits, balance commerciale.",tags:["commerce","économie","quantitatif","données officielles"]},
+  {name:"WTO — profil Taïwan",org:"Organisation mondiale du commerce",type:"multi",url:"https://www.wto.org/english/res_e/statis_e/daily_update_e/trade_profiles/TW_e.pdf",desc:"Flux d'exportations/importations, tarifs, accords commerciaux de Taïwan.",tags:["commerce","économie","quantitatif"]},
+  {name:"UN Comtrade",org:"Nations Unies",type:"data",url:"https://comtradeplus.un.org",desc:"Référence mondiale sur les flux commerciaux. Échanges Taiwan-Chine, Taiwan-USA, etc.",tags:["commerce","économie","quantitatif","flux"]},
+  {name:"UNCTAD Stat",org:"CNUCED",type:"multi",url:"https://unctadstat.unctad.org",desc:"IDE, commerce de services, chaînes de valeur mondiales incluant Taïwan.",tags:["économie","IDE","commerce","flux"]},
+  {name:"World Bank Open Data",org:"Banque mondiale",type:"multi",url:"https://data.worldbank.org",desc:"Indicateurs de développement, PIB, IDE, migrations, gouvernance. Données comparatives régionales.",tags:["économie","migrations","quantitatif","séries temporelles"]},
+  {name:"IOM — Migration Data Portal",org:"OIM",type:"multi",url:"https://www.migrationdataportal.org",desc:"Stocks et flux migratoires mondiaux, diasporas taïwanaises, travailleurs migrants à Taïwan.",tags:["migrations","stock","flux","quantitatif"]},
+  {name:"Taiwan Statistical Yearbook",org:"DGBAS Taïwan",type:"gov",url:"https://eng.stat.gov.tw/Point.aspx?sid=t.2&n=4294",desc:"Données officielles taïwanaises : démographie, économie, emploi, éducation, commerce extérieur.",tags:["économie","quantitatif","données officielles","séries temporelles"]},
+  {name:"Election Study Center — NCCU",org:"National Chengchi University",type:"data",url:"https://esc.nccu.edu.tw/en/",desc:"Référence absolue : identité taïwanaise/chinoise, intentions de vote, perception des menaces, relations cross-strait. Séries longues depuis 1992.",tags:["opinion publique","identité","enquête","cross-strait","séries temporelles"]},
+  {name:"Taiwan Public Opinion Foundation",org:"TPOF",type:"data",url:"https://www.tpof.org",desc:"Sondages réguliers sur la sécurité nationale, perception de la menace chinoise, partis politiques.",tags:["opinion publique","sécurité","enquête"]},
+  {name:"Gallup World Poll",org:"Gallup",type:"data",url:"https://www.gallup.com/analytics/318875/global-research.aspx",desc:"Enquêtes comparatives mondiales sur le bien-être, la confiance, le bonheur. Inclut Taïwan.",tags:["opinion publique","bonheur","enquête","bien-être"]},
+  {name:"World Happiness Report",org:"SDSN / ONU",type:"multi",url:"https://worldhappiness.report",desc:"Rapport annuel sur les indices de bonheur par pays, comparaisons régionales incluant Taïwan.",tags:["bonheur","bien-être","enquête","quantitatif"]},
+  {name:"Edelman Trust Barometer",org:"Edelman",type:"data",url:"https://www.edelman.com/trust/trust-barometer",desc:"Confiance envers les institutions, médias, gouvernements. Données Taïwan incluses.",tags:["opinion publique","confiance","enquête","démocratie"]},
+  {name:"Pew Research — Global Attitudes",org:"Pew Research Center",type:"data",url:"https://www.pewresearch.org/global/",desc:"Perceptions de la Chine dans le monde, attitudes envers Taïwan, opinions sur les USA.",tags:["opinion publique","Chine","enquête","perception"]},
+  {name:"V-Dem Disinformation Dataset",org:"V-Dem / University of Gothenburg",type:"data",url:"https://www.v-dem.net/data/the-v-dem-dataset/",desc:"Indicateurs sur la désinformation et les ingérences étrangères dans les processus démocratiques.",tags:["front uni","désinformation","quantitatif","démocratie"]},
+  {name:"Taiwan FactCheck Center",org:"TFC Taiwan",type:"ong",url:"https://tfc-taiwan.org.tw/en",desc:"Données sur les campagnes de désinformation chinoises à Taïwan. Source primaire pour les opérations cognitives.",tags:["front uni","désinformation","influence","Chine"]},
+  {name:"ASPI — International Cyber Policy Centre",org:"Australian Strategic Policy Institute",type:"think",url:"https://www.aspi.org.au/program/international-cyber-policy-centre",desc:"Opérations d'influence chinoises, cyberattaques, ingérences électorales.",tags:["front uni","cyber","influence","zone grise"]},
+  {name:"National Endowment for Democracy",org:"NED",type:"ong",url:"https://www.ned.org/region/asia/china/",desc:"Rapports sur les opérations du Front uni chinois à l'international, y compris vers Taïwan.",tags:["front uni","influence","démocratie"]},
+  {name:"Doublethink Lab",org:"Doublethink Lab (Taïwan)",type:"think",url:"https://doublethinklab.org",desc:"Think tank taïwanais spécialisé dans les opérations d'influence et de désinformation chinoises.",tags:["front uni","désinformation","influence","Chine"]},
+  {name:"US-China Economic and Security Review Commission",org:"USCC / Congrès américain",type:"gov",url:"https://www.uscc.gov",desc:"Rapport annuel sur les relations USA-Chine : sécurité, commerce, technologie, Taïwan.",tags:["sécurité","commerce","tech","cross-strait","Etats-Unis"]},
+  {name:"Congressional Research Service — Taiwan",org:"CRS / Congrès américain",type:"gov",url:"https://crsreports.congress.gov",desc:"Notes de recherche non partisanes sur Taïwan, TRA, ADIZ, ventes d'armes.",tags:["armes","diplomatie","cross-strait","Etats-Unis","données officielles"]},
+  {name:"Arms Control Association",org:"ACA",type:"ong",url:"https://www.armscontrol.org",desc:"Données sur les traités, ventes d'armes, prolifération nucléaire dans la région.",tags:["armes","nucléaire","traités"]},
+  {name:"ACLED",org:"Armed Conflict Location & Event Data",type:"data",url:"https://acleddata.com",desc:"Base de données sur les événements conflictuels. Utile pour contextualiser les incidents dans le détroit.",tags:["conflit","zone grise","quantitatif","séries temporelles"]},
+  {name:"Global Firepower Index",org:"Global Firepower",type:"data",url:"https://www.globalfirepower.com",desc:"Comparaisons des puissances militaires : effectifs, équipements, budget Taiwan vs Chine.",tags:["défense","quantitatif","armes"]},
+  {name:"Pacific Forum CSIS",org:"Pacific Forum",type:"think",url:"https://pacforum.org/programs/pacific-forum-programs/",desc:"Dialogues de sécurité track 1.5 et 2 en Indo-Pacifique, incluant Taïwan.",tags:["track 2","diplomatie","sécurité","Indo-Pacifique"]},
+  {name:"CNAS — Taiwan",org:"Center for a New American Security",type:"think",url:"https://www.cnas.org/topics/taiwan",desc:"Analyses issues de dialogues track 2, scénarios de crise, coopération informelle.",tags:["track 2","diplomatie","cross-strait"]},
+  {name:"Inter-Parliamentary Union",org:"IPU",type:"multi",url:"https://data.ipu.org",desc:"Relations interparlementaires, délégations, échanges officiels entre législatures.",tags:["diplomatie","parlementaire","données officielles"]},
+  {name:"Taiwan MOFA",org:"Ministère des Affaires étrangères de Taïwan",type:"gov",url:"https://www.mofa.gov.tw/en/",desc:"Accords bilatéraux, communiqués diplomatiques, liste des partenaires formels et informels.",tags:["diplomatie","accords","données officielles"]},
+  {name:"Semiconductor Industry Association",org:"SIA",type:"data",url:"https://www.semiconductors.org/data/",desc:"Données sur l'industrie des semi-conducteurs mondiale. TSMC et Taïwan sont centraux.",tags:["tech","économie","commerce","quantitatif"]},
+  {name:"MERICS",org:"Mercator Institute for China Studies",type:"think",url:"https://merics.org/en/topics/cross-strait-relations",desc:"Think tank européen de référence sur la Chine : front uni, relations cross-strait, influence chinoise en Europe.",tags:["front uni","Chine","cross-strait","influence"]},
+];
+
+const typesMeta = {
+  think:{label:"Think tank",cls:"b-think"},
+  gov:{label:"Gouvernement",cls:"b-gov"},
+  ong:{label:"ONG",cls:"b-ong"},
+  multi:{label:"Multilatéral",cls:"b-multi"},
+  data:{label:"Base de données",cls:"b-data"},
+};
+
+let activeTypes = [];
+let activeTags = [];
+
+document.querySelectorAll('.fbtn[data-type]').forEach(b => {
+  b.addEventListener('click', () => {
+    const t = b.dataset.type;
+    if (activeTypes.includes(t)) { activeTypes.splice(activeTypes.indexOf(t),1); b.classList.remove('on'); }
+    else { activeTypes.push(t); b.classList.add('on'); }
+    render();
+  });
+});
+
+document.querySelectorAll('.fbtn[data-tag]').forEach(b => {
+  b.addEventListener('click', () => {
+    const t = b.dataset.tag;
+    if (activeTags.includes(t)) { activeTags.splice(activeTags.indexOf(t),1); b.classList.remove('on'); }
+    else { activeTags.push(t); b.classList.add('on'); }
+    render();
+  });
+});
+
+document.getElementById('search').addEventListener('input', render);
+
+function render() {
+  const q = document.getElementById('search').value.toLowerCase().trim();
+  const grid = document.getElementById('grid');
+  const countEl = document.getElementById('count');
+
+  const filtered = sources.filter(s => {
+    const matchType = activeTypes.length === 0 || activeTypes.includes(s.type);
+    const matchTag = activeTags.length === 0 || activeTags.every(t => s.tags.includes(t));
+    const matchQ = !q || s.name.toLowerCase().includes(q) || s.org.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q) || s.tags.some(t => t.includes(q));
+    return matchType && matchTag && matchQ;
+  });
+
+  countEl.textContent = filtered.length + ' source' + (filtered.length > 1 ? 's' : '');
+  grid.innerHTML = '';
+
+  if (!filtered.length) {
+    grid.innerHTML = '<p id="empty">Aucune source trouvée pour ces critères.</p>';
+    return;
+  }
+
+  filtered.forEach(s => {
+    const cat = typesMeta[s.type];
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML =
+      '<span class="badge ' + cat.cls + '">' + cat.label + '</span>' +
+      '<div class="card-body">' +
+        '<div class="card-top">' +
+          '<span class="card-name"><a href="' + s.url + '" target="_blank" rel="noopener">' + s.name + '</a></span>' +
+          '<span class="card-org">' + s.org + '</span>' +
+        '</div>' +
+        '<p class="card-desc">' + s.desc + '</p>' +
+        '<div class="card-tags">' + s.tags.map(t => '<span class="tag">' + t + '</span>').join('') + '</div>' +
+      '</div>';
+    grid.appendChild(card);
+  });
+}
+
+render();
+</script>
+</body>
+</html>
